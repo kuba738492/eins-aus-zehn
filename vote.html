@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Eins aus Zehn · Telefon</title>
+<style>
+:root{--brass:#c8a24d;--brass-bright:#e3c274;--ink:#f1f5f9;--dim:#9aa7bc;--green:#19c349;--red:#dc2626;}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+body{min-height:100vh;background:radial-gradient(ellipse 100% 60% at 50% 0%,#143272 0%,#06122e 55%,#030714 100%);color:var(--ink);font-family:'Trebuchet MS','Helvetica Neue',Arial,sans-serif;display:flex;flex-direction:column;align-items:center;padding:16px 14px 30px;}
+.header{width:100%;max-width:480px;text-align:center;padding-bottom:10px;border-bottom:1px solid rgba(200,162,77,.55);margin-bottom:14px;}
+.header h1{font-family:Georgia,'Times New Roman',serif;font-size:1.45rem;letter-spacing:4px;color:var(--brass-bright);text-transform:uppercase;}
+.me-bar{display:none;width:100%;max-width:480px;justify-content:space-between;align-items:center;background:#071535;border:1px solid #263f70;padding:8px 12px;margin-bottom:12px;font-size:.78rem;text-transform:uppercase;letter-spacing:.7px;gap:8px;}
+.me-bar.show{display:flex;}.me-bar strong{color:var(--brass-bright);white-space:nowrap;}
+.card{width:100%;max-width:480px;background:rgba(7,19,46,.95);border:1px solid #2b4a87;border-top:3px solid var(--brass);padding:18px 15px;box-shadow:0 20px 50px rgba(0,0,0,.65);}
+.top-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;min-height:24px;}
+.kicker{font-size:.76rem;font-weight:700;letter-spacing:1.8px;text-transform:uppercase;color:var(--brass-bright);}
+.timer-pill{display:none;padding:2px 9px;background:#040a18;border:1px solid var(--brass);color:#fff;font-size:.86rem;font-weight:800;font-variant-numeric:tabular-nums;}
+.timer-pill.show{display:inline-block;}
+.timer-pill.warn{color:var(--brass-bright);}
+.timer-pill.danger{background:#5c1116;border-color:#ef4444;color:#fff;}
+.cat-tag{display:inline-block;font-size:.66rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;padding:2px 7px;border:1px solid rgba(255,255,255,.25);color:#cbd5e1;margin-bottom:8px;}
+.msg{text-align:center;font-size:.96rem;color:#dce4f2;line-height:1.45;}
+.q-wrap{text-align:center;}
+.q-text{font-size:1.05rem;font-weight:700;color:#fff;line-height:1.38;margin:4px 0 12px;text-align:center;}
+.note-ok{font-size:.82rem;color:#86efac;text-align:center;margin-bottom:8px;}
+input[type=text]{width:100%;background:#030918;border:1px solid #35548f;color:#fff;padding:14px 12px;font-size:1.05rem;outline:none;margin-top:10px;}
+input[type=text]:focus{border-color:var(--brass-bright);}
+.btn-primary{width:100%;margin-top:12px;background:linear-gradient(180deg,#d8b563 0%,#aa8331 100%);border:1px solid #edd08c;color:#050c1d;padding:14px;font-size:.95rem;font-weight:800;letter-spacing:2px;text-transform:uppercase;cursor:pointer;touch-action:manipulation;}
+.btn-lifeline{width:100%;margin-top:12px;background:#0a221c;border:1px solid #1f8a5b;color:#6ee7b7;padding:12px;font-size:.84rem;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;cursor:pointer;touch-action:manipulation;}
+.btn-lifeline:active{background:#12382e;}
+.btn-list{display:flex;flex-direction:column;gap:9px;margin-top:10px;}
+.opt-btn{width:100%;display:flex;align-items:center;gap:12px;background:linear-gradient(180deg,#102759 0%,#091738 100%);border:1px solid #35548f;border-left:3px solid var(--brass);color:#fff;padding:14px 12px;font-size:.98rem;font-weight:700;text-align:left;cursor:pointer;touch-action:manipulation;}
+.opt-btn.self-btn{background:linear-gradient(180deg,#4a3912 0%,#2b2009 100%);border-color:var(--brass-bright);color:#fde68a;}
+.opt-btn:active{background:#1b3d85;border-color:var(--brass-bright);}
+.opt-btn:disabled{opacity:.6;cursor:default;}
+.opt-btn.locked{background:#3a2d10;border-color:var(--brass-bright);}
+.badge{min-width:30px;text-align:center;padding:2px 6px;background:#050f29;border:1px solid #6b7b94;color:var(--brass-bright);font-size:.82rem;font-weight:700;}
+.result-box{margin-top:12px;padding:14px;text-align:center;font-weight:700;font-size:1rem;}
+.result-box.good{background:#092618;border:1px solid var(--green);color:#86efac;}
+.result-box.bad{background:#300e12;border:1px solid var(--red);color:#fca5a5;}
+.result-box.neutral{background:#091c18;border:1px solid #1f7a53;color:#d7f7e3;}
+.link-sm{display:block;margin:14px auto 0;background:none;border:none;color:var(--dim);font-size:.78rem;text-decoration:underline;cursor:pointer;}
+.wait-line{width:100%;height:2px;background:#13254a;margin-top:16px;overflow:hidden;position:relative;}
+.wait-line::after{content:'';position:absolute;top:0;left:-35%;width:35%;height:100%;background:var(--brass-bright);animation:slide 1.8s ease-in-out infinite;}
+@keyframes slide{0%{left:-35%;}100%{left:100%;}}
+.err{margin-top:10px;text-align:center;font-size:.82rem;color:#fca5a5;}
+</style>
+</head>
+<body>
+<div class="header"><h1>Eins aus Zehn</h1></div>
+<div class="me-bar" id="meBar"><span id="meName">—</span><strong id="meStats">—</strong></div>
+<div class="card">
+  <div class="top-meta">
+    <div class="kicker" id="kicker">Łączenie</div>
+    <div class="timer-pill" id="timerPill">—</div>
+  </div>
+  <div class="msg" id="msg">Łączenie ze studiem…</div>
+  <div id="content"></div>
+  <div class="wait-line" id="waitLine"></div>
+  <div class="err" id="errText"></div>
+</div>
+<script>
+const DEFAULT_DB_URL = "https://eins-aus-zehn-default-rtdb.europe-west1.firebasedatabase.app";
+const DB_URL = (new URLSearchParams(location.search).get('db') || DEFAULT_DB_URL).trim().replace(/\/+$/, '');
+const LETTERS = ['A','B','C','D'];
+
+function getClientId(){try{let id=localStorage.getItem('eaz_cid');if(!id){id='p_'+Math.random().toString(36).slice(2,10)+Date.now().toString(36);localStorage.setItem('eaz_cid',id);}return id;}catch(_){return 'p_'+Math.random().toString(36).slice(2,10);}}
+const CLIENT_ID = getClientId();
+function getSavedName(){try{return localStorage.getItem('eaz_name')||'';}catch(_){return '';}}
+function saveName(n){try{localStorage.setItem('eaz_name',n);}catch(_){}}
+function getFlag(k){try{return localStorage.getItem(k);}catch(_){return null;}}
+function setFlag(k,v){try{localStorage.setItem(k,v);}catch(_){}}
+
+let viewKey='',editingName=false,busy=false,currentEndsAt=0;
+
+function updateLocalTimer(){
+  const pill=document.getElementById('timerPill');
+  if(!currentEndsAt){pill.classList.remove('show','warn','danger');return;}
+  const left=Math.max(0,Math.ceil((currentEndsAt-Date.now())/1000));
+  pill.classList.add('show');pill.textContent=`${left} s`;
+  pill.classList.remove('warn','danger');
+  if(left<=3)pill.classList.add('danger');else if(left<=6)pill.classList.add('warn');
+}
+setInterval(updateLocalTimer,250);
+
+function updateMeBar(s){
+  const bar=document.getElementById('meBar'),myName=getSavedName();
+  if(!myName){bar.classList.remove('show');return;}
+  bar.classList.add('show');document.getElementById('meName').textContent=myName;
+  let info='W grze';
+  if(s&&Array.isArray(s.players)&&s.players.length){
+    const me=s.players.find(p=>p.clientId===CLIENT_ID);
+    if(me){
+      info=me.lives>0?`${me.score} pkt · ${me.lives} sz.${me.lifelineLeft?' · ◆':''}`:'Widownia · Głos sali';
+    }else info='Widownia · Głos sali';
+  }
+  document.getElementById('meStats').textContent=info;
+}
+function showWait(k,m,spin=true,endsAt=0){
+  currentEndsAt=endsAt||0;updateLocalTimer();
+  document.getElementById('kicker').textContent=k;
+  document.getElementById('msg').textContent=m;
+  document.getElementById('content').innerHTML='';
+  document.getElementById('waitLine').style.display=spin?'block':'none';
+}
+function appendQuestionHeader(container,cat,q){
+  const wrap=document.createElement('div');wrap.className='q-wrap';
+  if(cat){const ct=document.createElement('div');ct.className='cat-tag';ct.textContent=cat;wrap.appendChild(ct);}
+  const qt=document.createElement('div');qt.className='q-text';qt.textContent=q||'';wrap.appendChild(qt);
+  container.appendChild(wrap);
+}
+
+function renderLobby(){
+  const saved=getSavedName(),c=document.getElementById('content');
+  if(saved&&!editingName){
+    showWait('Jesteś na liście',`Dołączyłeś jako: ${saved}. Czekaj na start programu.`,true,0);
+    const ch=document.createElement('button');ch.className='link-sm';ch.textContent='Zmień imię / nick';
+    ch.onclick=()=>{editingName=true;viewKey='';pollState();};c.appendChild(ch);return;
+  }
+  currentEndsAt=0;updateLocalTimer();
+  document.getElementById('kicker').textContent='Dołącz do gry';
+  document.getElementById('msg').textContent='Wpisz swoje imię i nazwisko lub nick.';
+  document.getElementById('waitLine').style.display='none';
+  c.innerHTML='';
+  const inp=document.createElement('input');inp.type='text';inp.maxLength=26;inp.placeholder='Np. Jan Kowalski';inp.value=saved;
+  const btn=document.createElement('button');btn.className='btn-primary';btn.textContent='Dołącz';
+  const submit=async()=>{
+    const val=inp.value.trim();if(!val||busy)return;busy=true;btn.disabled=true;
+    try{
+      const r=await fetch(`${DB_URL}/lobby.json`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({clientId:CLIENT_ID,name:val,ts:Date.now()})});
+      if(!r.ok)throw new Error();saveName(val);editingName=false;viewKey='';pollState();
+    }catch(_){document.getElementById('errText').textContent='Błąd sieci.';btn.disabled=false;}finally{busy=false;}
+  };
+  btn.onclick=submit;inp.addEventListener('keydown',e=>{if(e.key==='Enter')submit();});
+  c.appendChild(inp);c.appendChild(btn);
+}
+
+function renderQuestion(s){
+  const isMe=s.activeClientId&&s.activeClientId===CLIENT_ID,c=document.getElementById('content');
+  if(!isMe){
+    showWait(`Odpowiada: ${s.activeName||'—'}`,'',true,s.endsAt||0);
+    appendQuestionHeader(c,s.cat,s.q);return;
+  }
+  const done=getFlag('eaz_a_'+s.qId);
+  if(done){
+    showWait('Odpowiedź zablokowana','Sprawdzanie na dużym ekranie…',true,0);
+    const b=document.createElement('div');b.className='result-box neutral';b.textContent=done;c.appendChild(b);return;
+  }
+  currentEndsAt=s.endsAt||0;updateLocalTimer();
+  document.getElementById('kicker').textContent=s.doubleStake?'Twoja kolej · 2× (+20 pkt)':'Twoja kolej';
+  document.getElementById('msg').textContent='';
+  document.getElementById('waitLine').style.display='none';
+  c.innerHTML='';
+  if(s.lifelineDone){
+    const n=document.createElement('div');n.className='note-ok';n.textContent='Wynik Głosu sali widzisz na dużym ekranie!';c.appendChild(n);
+  }
+  appendQuestionHeader(c,s.cat,s.q);
+
+  if(s.mode==='mc'&&Array.isArray(s.options)){
+    const list=document.createElement('div');list.className='btn-list';const btns=[];
+    s.options.forEach((optTxt,idx)=>{
+      const b=document.createElement('button');b.className='opt-btn';
+      const bd=document.createElement('span');bd.className='badge';bd.textContent=LETTERS[idx];
+      const sp=document.createElement('span');sp.textContent=optTxt;
+      b.appendChild(bd);b.appendChild(sp);
+      b.onclick=async()=>{
+        if(busy)return;busy=true;btns.forEach(x=>x.disabled=true);b.classList.add('locked');
+        try{
+          const r=await fetch(`${DB_URL}/answers/${encodeURIComponent(s.qId)}.json`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({choiceIdx:idx,clientId:CLIENT_ID,ts:Date.now()})});
+          if(!r.ok)throw new Error();setFlag('eaz_a_'+s.qId,`Wybrano: ${LETTERS[idx]} · ${optTxt}`);viewKey='';pollState();
+        }catch(_){document.getElementById('errText').textContent='Kliknij jeszcze raz.';btns.forEach(x=>x.disabled=false);b.classList.remove('locked');}finally{busy=false;}
+      };
+      list.appendChild(b);btns.push(b);
+    });
+    c.appendChild(list);
+
+    if(s.canLifeline){
+      const ll=document.createElement('button');ll.className='btn-lifeline';ll.textContent='◆ Koło ratunkowe: Głos sali (1×)';
+      ll.onclick=async()=>{
+        if(busy)return;busy=true;ll.disabled=true;btns.forEach(x=>x.disabled=true);
+        try{
+          const r=await fetch(`${DB_URL}/lifelines/${encodeURIComponent(s.qId)}.json`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({clientId:CLIENT_ID,ts:Date.now()})});
+          if(!r.ok)throw new Error();viewKey='';pollState();
+        }catch(_){document.getElementById('errText').textContent='Błąd sieci.';ll.disabled=false;btns.forEach(x=>x.disabled=false);}finally{busy=false;}
+      };
+      c.appendChild(ll);
+    }
+  }else{
+    const inp=document.createElement('input');inp.type='text';inp.placeholder='Wpisz odpowiedź…';
+    const btn=document.createElement('button');btn.className='btn-primary';btn.textContent='Wyślij';
+    btn.onclick=async()=>{
+      const v=inp.value.trim();if(!v||busy)return;busy=true;btn.disabled=true;
+      try{
+        const r=await fetch(`${DB_URL}/answers/${encodeURIComponent(s.qId)}.json`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:v,clientId:CLIENT_ID,ts:Date.now()})});
+        if(!r.ok)throw new Error();setFlag('eaz_a_'+s.qId,`Wysłano: ${v}`);viewKey='';pollState();
+      }catch(_){document.getElementById('errText').textContent='Błąd sieci.';btn.disabled=false;}finally{busy=false;}
+    };
+    c.appendChild(inp);c.appendChild(btn);
+  }
+}
+
+function renderLifeline(s){
+  const isMe=s.activeClientId&&s.activeClientId===CLIENT_ID,c=document.getElementById('content');
+  if(isMe){
+    showWait('Trwa Głos sali','Widownia głosuje nad Twoim pytaniem…',true,s.endsAt||0);
+    appendQuestionHeader(c,s.cat,s.q);return;
+  }
+  const done=getFlag('eaz_lv_'+s.lifeId);
+  if(done){
+    showWait('Głos oddany','Dziękujemy za pomoc! Patrz na ekran.',true,s.endsAt||0);
+    const b=document.createElement('div');b.className='result-box neutral';b.textContent=done;c.appendChild(b);return;
+  }
+  currentEndsAt=s.endsAt||0;updateLocalTimer();
+  document.getElementById('kicker').textContent='Koło: Głos sali';
+  document.getElementById('msg').textContent=`Pomóż ${s.activeName||'graczowi'} — wybierz odpowiedź:`;
+  document.getElementById('waitLine').style.display='none';
+  c.innerHTML='';
+  appendQuestionHeader(c,s.cat,s.q);
+  const list=document.createElement('div');list.className='btn-list';const btns=[];
+  (s.options||[]).forEach((optTxt,idx)=>{
+    const b=document.createElement('button');b.className='opt-btn';
+    const bd=document.createElement('span');bd.className='badge';bd.textContent=LETTERS[idx];
+    const sp=document.createElement('span');sp.textContent=optTxt;
+    b.appendChild(bd);b.appendChild(sp);
+    b.onclick=async()=>{
+      if(busy)return;busy=true;btns.forEach(x=>x.disabled=true);
+      try{
+        const r=await fetch(`${DB_URL}/lifevotes/${encodeURIComponent(s.lifeId)}.json`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({choiceIdx:idx,clientId:CLIENT_ID,ts:Date.now()})});
+        if(!r.ok)throw new Error();setFlag('eaz_lv_'+s.lifeId,`Głos: ${LETTERS[idx]} · ${optTxt}`);viewKey='';pollState();
+      }catch(_){document.getElementById('errText').textContent='Błąd sieci.';btns.forEach(x=>x.disabled=false);}finally{busy=false;}
+    };
+    list.appendChild(b);btns.push(b);
+  });
+  c.appendChild(list);
+}
+
+function renderPicking(s){
+  const isMe=s.pickerClientId&&s.pickerClientId===CLIENT_ID;
+  if(!isMe){showWait('Wyznaczanie',`${s.pickerName||'Uczestnik'} wskazuje kolejną osobę…`,true,s.endsAt||0);return;}
+  const done=getFlag('eaz_pk_'+s.pickId),c=document.getElementById('content');
+  if(done){
+    showWait('Wyznaczono','Zaraz pojawi się kolejne pytanie…',true,0);
+    const b=document.createElement('div');b.className='result-box neutral';b.textContent=done;c.appendChild(b);return;
+  }
+  currentEndsAt=s.endsAt||0;updateLocalTimer();
+  document.getElementById('kicker').textContent='Twoja decyzja';
+  document.getElementById('msg').textContent='Poprawna odpowiedź! Wskaż następną osobę:';
+  document.getElementById('waitLine').style.display='none';
+  c.innerHTML='';
+  const list=document.createElement('div');list.className='btn-list';const btns=[];
+  (s.options||[]).forEach(opt=>{
+    const b=document.createElement('button');b.className='opt-btn'+(opt.self?' self-btn':'');
+    const num=document.createElement('span');num.className='badge';num.textContent=opt.self?'2×':String(opt.num).padStart(2,'0');
+    const nm=document.createElement('span');nm.textContent=opt.name;
+    b.appendChild(num);b.appendChild(nm);
+    b.onclick=async()=>{
+      if(busy)return;busy=true;btns.forEach(x=>x.disabled=true);
+      try{
+        const r=await fetch(`${DB_URL}/picks/${encodeURIComponent(s.pickId)}.json`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({targetId:opt.id,clientId:CLIENT_ID,ts:Date.now()})});
+        if(!r.ok)throw new Error();setFlag('eaz_pk_'+s.pickId,opt.self?'Biorę na siebie (2×)!':`Wskazano: ${opt.name}`);viewKey='';pollState();
+      }catch(_){document.getElementById('errText').textContent='Błąd sieci.';btns.forEach(x=>x.disabled=false);}finally{busy=false;}
+    };
+    list.appendChild(b);btns.push(b);
+  });
+  c.appendChild(list);
+}
+
+function renderVoting(s){
+  const done=getFlag('eaz_v_'+s.roundId),c=document.getElementById('content');
+  if(done){
+    showWait('Głos oddany','Sprawdź słupki na dużym ekranie…',true,s.endsAt||0);
+    const b=document.createElement('div');b.className='result-box neutral';b.textContent=done;c.appendChild(b);return;
+  }
+  currentEndsAt=s.endsAt||0;updateLocalTimer();
+  document.getElementById('kicker').textContent='Głosowanie sali';
+  document.getElementById('msg').textContent='Wybierz, kto dostaje kolejne pytanie:';
+  document.getElementById('waitLine').style.display='none';
+  c.innerHTML='';
+  const list=document.createElement('div');list.className='btn-list';const btns=[];
+  (s.options||[]).forEach(opt=>{
+    const b=document.createElement('button');b.className='opt-btn';
+    const num=document.createElement('span');num.className='badge';num.textContent=String(opt.num).padStart(2,'0');
+    const nm=document.createElement('span');nm.textContent=opt.name;
+    b.appendChild(num);b.appendChild(nm);
+    b.onclick=async()=>{
+      if(busy)return;busy=true;btns.forEach(x=>x.disabled=true);
+      try{
+        const r=await fetch(`${DB_URL}/votes/${encodeURIComponent(s.roundId)}.json`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({targetId:opt.id,clientId:CLIENT_ID,ts:Date.now()})});
+        if(!r.ok)throw new Error();setFlag('eaz_v_'+s.roundId,`${String(opt.num).padStart(2,'0')} · ${opt.name}`);viewKey='';pollState();
+      }catch(_){document.getElementById('errText').textContent='Błąd sieci.';btns.forEach(x=>x.disabled=false);}finally{busy=false;}
+    };
+    list.appendChild(b);btns.push(b);
+  });
+  c.appendChild(list);
+}
+
+async function pollState(){
+  if(!DB_URL){showWait('Brak konfiguracji','Zeskanuj poprawny kod QR z ekranu głównego.',false,0);return;}
+  try{
+    const res=await fetch(`${DB_URL}/state.json`,{cache:'no-store'});if(!res.ok)throw new Error();
+    const s=await res.json();document.getElementById('errText').textContent='';
+    updateMeBar(s);
+    if(!s||!s.phase){showWait('Oczekiwanie','Czekaj na otwarcie gry…',true,0);return;}
+    const key=`${s.phase}|${s.sessionId||''}|${s.roundId||''}|${s.pickId||''}|${s.qId||''}|${s.lifeId||''}|${s.canLifeline?1:0}|${s.lifelineDone?1:0}|${s.result||''}|${s.winnerName||''}|${editingName}`;
+    if(key===viewKey){if(s.endsAt)currentEndsAt=s.endsAt;return;}
+    viewKey=key;
+    if(s.phase==='lobby')renderLobby();
+    else if(s.phase==='question')renderQuestion(s);
+    else if(s.phase==='lifeline')renderLifeline(s);
+    else if(s.phase==='picking')renderPicking(s);
+    else if(s.phase==='voting')renderVoting(s);
+    else if(s.phase==='locked'){
+      const isMe=s.activeClientId===CLIENT_ID;
+      showWait(isMe?'Odpowiedź zablokowana':'Chwila napięcia',isMe?'Za moment wynik na dużym ekranie…':`${s.activeName||'Uczestnik'} udzielił odpowiedzi.`,true,0);
+    }else if(s.phase==='reveal'){
+      const isMe=s.activeClientId===CLIENT_ID;
+      if(isMe){
+        showWait(s.result==='good'?'Poprawna odpowiedź':'Niestety, błąd',`Poprawna: ${s.answerText||''}`,false,0);
+        const b=document.createElement('div');b.className='result-box '+(s.result==='good'?'good':'bad');
+        b.textContent=s.result==='good'?'Punkty przyznane!':'Tracimy jedną szansę';document.getElementById('content').appendChild(b);
+      }else showWait('Wynik',`Poprawna odpowiedź: ${s.answerText||''}`,true,0);
+    }else if(s.phase==='finished')showWait('Koniec programu',`Zwycięzca: ${s.winnerName||'—'}`,false,0);
+    else showWait('Oczekiwanie','Pozostaw stronę otwartą — zaraz ruszy kolejna runda.',true,0);
+  }catch(_){document.getElementById('errText').textContent='Chwilowy brak połączenia…';}
+}
+pollState();setInterval(pollState,750);
+</script>
+</body>
+</html>
