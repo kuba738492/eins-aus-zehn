@@ -778,6 +778,7 @@ function renderDesks(){
     if(p.lives>0)al++;const d=document.createElement('div');d.className='desk';d.id='desk_'+i;
     if(i===activeIdx)d.classList.add('active');if(p.lives<=0)d.classList.add('eliminated');
     d.onclick=()=>{if(p.lives>0)announce(i,false,'Wybór ręczny');};
+    <div class="desk-person"><img src="image.jpg" alt="Uczestnik"></div>
     let lm='';for(let l=0;l<p.maxLives;l++)lm+=`<div class="lamp ${l>=p.lives?'off':''}"></div>`;
     const dt=stage===1?`<span class="r1-dots"><span class="r1-dot ${p.r1Log[0]||''}"></span><span class="r1-dot ${p.r1Log[1]||''}"></span></span>`:'';
    d.innerHTML=`<div class="vote-gauge" id="vg_${i}"><div class="vote-gauge-top"><span class="vg-pct">0%</span><span class="vg-cnt">0</span></div><div class="vote-bar-track"><div class="vote-bar-fill"></div></div></div><div class="desk-pos">${String(p.num).padStart(2,'0')}</div><div class="desk-person"><img src="image.jpg" alt="Uczestnik"></div><div class="lamp-bar">${lm}</div><div class="nameplate"><div class="desk-name" title="${esc(p.name)}">${esc(p.name)}</div><div class="desk-score-row">${p.lives>0?`${p.score} PKT`:'—'} ${dt} <span class="ll-pip ${p.lifelineLeft?'':'used'}">◆</span></div><div class="desk-micro-bar"><div class="desk-micro-fill" style="width:${Math.round(p.score/mx*100)}%"></div></div></div>`;
